@@ -1,0 +1,23 @@
+`manifest.json`
+```json
+{
+  "name": "Trang Truyện Cá Nhân",
+  "short_name": "Truyện Cá Nhân",
+  "description": "Ứng dụng đọc và biên tập truyện cá nhân ngoại tuyến.",
+  "lang": "vi",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FBF6EC",
+  "theme_color": "#3B312B",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
+```
