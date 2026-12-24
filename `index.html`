@@ -1,0 +1,323 @@
+```html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-visual" />
+  <meta name="theme-color" content="#3B312B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Trang Truyện Cá Nhân</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- ==================== MÀN HÌNH TRANG CHỦ ==================== -->
+    <section id="homeView" class="view home-view active" aria-label="Thư viện truyện">
+      <header class="home-header">
+        <div class="home-brand">
+          <img src="./icon.svg" alt="Biểu tượng ứng dụng" class="brand-logo" />
+          <div>
+            <h1 class="home-title">Thư viện truyện</h1>
+            <p class="home-subtitle" id="libraryStats">Đang tải dữ liệu...</p>
+          </div>
+        </div>
+        <div class="home-backup-actions">
+          <button type="button" id="btnExportBackup" class="btn btn-secondary btn-sm" title="Xuất sao lưu JSON">
+            <svg viewBox="0 0 24 24" class="icon"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+            <span>Xuất sao lưu</span>
+          </button>
+          <button type="button" id="btnImportBackup" class="btn btn-secondary btn-sm" title="Nhập sao lưu JSON">
+            <svg viewBox="0 0 24 24" class="icon"><path d="M12 21V9m0 0l-4 4m4-4l4 4M4 7V5a2 2 0 012-2h12a2 2 0 012 2v2"/></svg>
+            <span>Nhập sao lưu</span>
+          </button>
+          <input type="file" id="importFileInput" accept=".json,application/json" hidden />
+        </div>
+      </header> 
+
+      <main class="home-main">
+        <div class="home-controls">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" class="icon search-icon"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" id="searchStoryInput" placeholder="Tìm nhanh theo tên truyện..." autocomplete="off" />
+            <button type="button" id="btnClearSearch" class="icon-btn clear-search-btn hidden" aria-label="Xóa từ khóa tìm kiếm">
+              <svg viewBox="0 0 24 24" class="icon"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <button type="button" id="btnNewStory" class="btn btn-primary btn-create">
+            <svg viewBox="0 0 24 24" class="icon"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Tạo truyện mới</span>
+          </button>
+        </div> 
+
+        <div id="storyList" class="story-grid" role="list"></div>
+        <div id="emptyLibrary" class="empty-state hidden">
+          <p id="emptyMessage">Chưa có truyện nào. Bấm <strong>"+ Tạo truyện mới"</strong> để bắt đầu viết.</p>
+        </div>
+      </main>
+    </section> 
+
+    <!-- ==================== MÀN HÌNH ĐỌC / BIÊN TẬP ==================== -->
+    <section id="readerView" class="view reader-view" aria-label="Trang đọc và biên tập truyện">
+      <!-- Thanh công cụ trên cùng: CHẾ ĐỘ ĐỌC -->
+      <header id="readTopBar" class="top-bar read-top-bar">
+        <div class="top-bar-left">
+          <button type="button" id="btnBackHome" class="icon-btn" aria-label="Về trang chủ" title="Về trang chủ">
+            <svg viewBox="0 0 24 24" class="icon"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button type="button" id="btnDocMenu" class="icon-btn" aria-label="Mở menu tài liệu" title="Menu tài liệu">
+            <svg viewBox="0 0 24 24" class="icon icon-fill"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+          </button>
+        </div>
+        <div class="top-bar-center">
+          <div id="readHeaderTitle" class="header-story-title"></div>
+          <div id="readHeaderMeta" class="header-story-meta"></div>
+        </div>
+        <div class="top-bar-right">
+          <button type="button" id="btnEnterEdit" class="icon-btn" aria-label="Chuyển sang chế độ chỉnh sửa" title="Chỉnh sửa chương">
+            <svg viewBox="0 0 24 24" class="icon"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+          </button>
+        </div>
+      </header> 
+
+      <!-- Thanh công cụ trên cùng: CHẾ ĐỘ CHỈNH SỬA -->
+      <header id="editTopBar" class="top-bar edit-top-bar hidden">
+        <div class="edit-top-scroll">
+          <button type="button" id="btnExitEdit" class="icon-btn icon-btn-accent" aria-label="Hoàn tất và lưu" title="Hoàn tất chỉnh sửa">
+            <svg viewBox="0 0 24 24" class="icon"><path d="M20 6L9 17l-5-5"/></svg>
+          </button>
+          <button type="button" id="btnUndo" class="icon-btn" aria-label="Hoàn tác" title="Hoàn tác">
+            <svg viewBox="0 0 24 24" class="icon"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 00-4-4H4"/></svg>
+          </button>
+          <button type="button" id="btnRedo" class="icon-btn" aria-label="Làm lại" title="Làm lại">
+            <svg viewBox="0 0 24 24" class="icon"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 014-4h12"/></svg>
+          </button>
+          <div class="chap-stepper">
+            <button type="button" id="btnEditPrevChap" class="icon-btn" aria-label="Chương trước" title="Chương trước">
+              <svg viewBox="0 0 24 24" class="icon"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <span id="editChapCounter" class="chap-counter">1 / 1</span>
+            <button type="button" id="btnEditNextChap" class="icon-btn" aria-label="Chương sau" title="Chương sau">
+              <svg viewBox="0 0 24 24" class="icon"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <button type="button" id="btnInsertMenu" class="icon-btn" aria-label="Chèn nội dung" title="Chèn nội dung">
+            <svg viewBox="0 0 24 24" class="icon"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+        <div class="edit-status-strip">
+          <span id="saveStatus" class="save-status">Đã lưu</span>
+          <span class="status-dot">•</span>
+          <span id="editLiveWordCount" class="live-word-count">0 từ</span>
+        </div>
+      </header> 
+
+      <!-- Vùng cuộn trang giấy đọc / biên tập -->
+      <main id="paperScrollArea" class="paper-scroll-area">
+        <div id="paperContainer" class="paper-container">
+          <!-- Nội dung CHẾ ĐỘ ĐỌC (hỗ trợ 1 chương & toàn bộ truyện) -->
+          <div id="readerContentWrap" class="reader-content-wrap"></div> 
+
+          <!-- Nội dung CHẾ ĐỘ CHỈNH SỬA -->
+          <article id="editorSheet" class="paper-sheet editor-sheet hidden">
+            <div class="chapter-meta-header">
+              <input type="text" id="editChapterTitle" class="editor-title-input" placeholder="Nhập tiêu đề chương..." />
+              <div id="editChapterSubMeta" class="chapter-word-meta">Chương 1 • 0 từ</div>
+            </div> 
+
+            <!-- Chú thích đầu chương kiểu AO3 -->
+            <section id="editNoteStartWrap" class="ao3-note-box ao3-note-edit hidden" aria-label="Chú thích đầu chương">
+              <div class="ao3-note-header">
+                <span>Chú thích đầu chương</span>
+                <button type="button" class="text-btn danger-text" data-remove-note="start">Xóa</button>
+              </div>
+              <div id="editNoteStart" class="ao3-note-editable" contenteditable="true" data-placeholder="Nhập ghi chú đầu chương (không tính vào số từ truyện)..."></div>
+            </section> 
+
+            <!-- Vùng biên tập nội dung chính -->
+            <div id="editorBody" class="chapter-body editor-body" contenteditable="true" spellcheck="true" data-placeholder="Bắt đầu viết nội dung chương tại đây..."></div> 
+
+            <!-- Chú thích cuối chương kiểu AO3 -->
+            <section id="editNoteEndWrap" class="ao3-note-box ao3-note-edit hidden" aria-label="Chú thích cuối chương">
+              <div class="ao3-note-header">
+                <span>Chú thích cuối chương</span>
+                <button type="button" class="text-btn danger-text" data-remove-note="end">Xóa</button>
+              </div>
+              <div id="editNoteEnd" class="ao3-note-editable" contenteditable="true" data-placeholder="Nhập ghi chú cuối chương (không tính vào số từ truyện)..."></div>
+            </section>
+          </article>
+        </div>
+      </main> 
+
+      <!-- Thanh công cụ cố định phía dưới: CHẾ ĐỘ CHỈNH SỬA -->
+      <footer id="editBottomBar" class="edit-bottom-bar hidden" aria-label="Thanh định dạng văn bản">
+        <div class="edit-bottom-scroll">
+          <button type="button" id="btnFontPicker" class="toolbar-chip" title="Chọn phông chữ">
+            <span class="chip-aa">Aa</span>
+            <span class="chip-label" id="activeFontLabel">Font</span>
+          </button> 
+
+          <div class="font-size-stepper" role="group" aria-label="Cỡ chữ">
+            <button type="button" id="btnFontDec" class="icon-btn" aria-label="Giảm cỡ chữ">−</button>
+            <input type="number" id="inputFontSize" class="size-input" min="14" max="28" step="1" value="18" aria-label="Cỡ chữ tính bằng pixel" />
+            <button type="button" id="btnFontInc" class="icon-btn" aria-label="Tăng cỡ chữ">+</button>
+          </div> 
+
+          <button type="button" id="btnColorPicker" class="toolbar-chip" title="Màu nền và màu chữ">
+            <span id="colorPreviewSwatch" class="color-swatch-preview">A</span>
+          </button> 
+
+          <button type="button" class="icon-btn fmt-btn" data-cmd="bold" aria-label="In đậm" title="In đậm"><strong>B</strong></button>
+          <button type="button" class="icon-btn fmt-btn" data-cmd="italic" aria-label="In nghiêng" title="In nghiêng"><em>I</em></button>
+          <button type="button" class="icon-btn fmt-btn" data-cmd="underline" aria-label="Gạch chân" title="Gạch chân"><u>U</u></button>
+          <button type="button" class="icon-btn fmt-btn" data-cmd="strikeThrough" aria-label="Gạch ngang" title="Gạch ngang"><s>S</s></button>
+        </div>
+      </footer>
+    </section>
+  </div> 
+
+  <!-- ==================== DRAWER MENU BA CHẤM (⋮) ==================== -->
+  <div id="docDrawerBackdrop" class="backdrop hidden"></div>
+  <aside id="docDrawer" class="drawer hidden" aria-label="Menu tài liệu">
+    <div class="drawer-header">
+      <h2 class="drawer-title">Menu tài liệu</h2>
+      <button type="button" id="btnCloseDrawer" class="icon-btn" aria-label="Đóng menu">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div> 
+
+    <div class="drawer-tabs" role="tablist">
+      <button type="button" class="drawer-tab active" data-tab="chapters">Chương</button>
+      <button type="button" class="drawer-tab" data-tab="outline">Mục lục</button>
+      <button type="button" class="drawer-tab" data-tab="find">Tìm/Thay</button>
+      <button type="button" class="drawer-tab" data-tab="page">Trang</button>
+    </div> 
+
+    <div class="drawer-body">
+      <!-- Tab 1: Document tabs (Danh sách chương) -->
+      <div id="tabChapters" class="drawer-panel active">
+        <div class="panel-actions">
+          <button type="button" id="btnAddChapter" class="btn btn-primary btn-block">
+            <svg viewBox="0 0 24 24" class="icon"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Thêm chương mới</span>
+          </button>
+        </div>
+        <div id="chapterTabList" class="chapter-tab-list"></div>
+        <div class="drawer-divider"></div>
+        <button type="button" id="btnDuplicateCurrentStory" class="btn btn-secondary btn-block">
+          <svg viewBox="0 0 24 24" class="icon"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          <span>Tạo bản sao truyện này</span>
+        </button>
+      </div> 
+
+      <!-- Tab 2: Outline (Mục lục + viền trang) -->
+      <div id="tabOutline" class="drawer-panel">
+        <label class="toggle-row">
+          <span>Hiện viền khung trang giấy</span>
+          <input type="checkbox" id="togglePageBorder" class="switch-input" />
+        </label>
+        <div class="drawer-divider"></div>
+        <h3 class="panel-subheading">Đề mục trong chương hiện tại (H1–H3)</h3>
+        <div id="outlineList" class="outline-list"></div>
+      </div> 
+
+      <!-- Tab 3: Find & Replace -->
+      <div id="tabFind" class="drawer-panel">
+        <div class="form-group">
+          <label for="findInput">Tìm từ khóa</label>
+          <input type="text" id="findInput" placeholder="Nhập từ cần tìm..." />
+        </div>
+        <div class="form-group">
+          <label for="replaceInput">Thay thế bằng</label>
+          <input type="text" id="replaceInput" placeholder="Nhập nội dung thay thế..." />
+        </div>
+        <div id="findMatchInfo" class="find-match-info">Chưa tìm kiếm</div>
+        <div class="find-btn-grid">
+          <button type="button" id="btnFindNext" class="btn btn-secondary">Tìm tiếp</button>
+          <button type="button" id="btnReplaceOne" class="btn btn-secondary">Thay thế</button>
+          <button type="button" id="btnReplaceAll" class="btn btn-primary full-span">Thay thế tất cả</button>
+        </div>
+        <p class="panel-hint">Áp dụng trên nội dung chương hiện tại. Kết quả thay thế sẽ được tự động lưu.</p>
+      </div> 
+
+      <!-- Tab 4: Page Setup -->
+      <div id="tabPage" class="drawer-panel">
+        <label class="toggle-row">
+          <span>Đọc toàn bộ truyện (Entire Work)</span>
+          <input type="checkbox" id="toggleEntireWork" class="switch-input" />
+        </label>
+        <div class="drawer-divider"></div> 
+
+        <div class="form-group">
+          <div class="label-with-val">
+            <label for="pageMarginInput">Lề ngang trang đọc (px)</label>
+            <input type="number" id="pageMarginNum" class="inline-num-input" min="12" max="96" step="2" />
+          </div>
+          <input type="range" id="pageMarginInput" min="12" max="96" step="2" />
+        </div> 
+
+        <div class="form-group">
+          <div class="label-with-val">
+            <label for="lineHeightInput">Độ giãn dòng (1.5 – 2.0)</label>
+            <input type="number" id="lineHeightNum" class="inline-num-input" min="1.2" max="2.6" step="0.05" />
+          </div>
+          <input type="range" id="lineHeightInput" min="1.5" max="2.0" step="0.05" />
+        </div> 
+
+        <div class="form-group">
+          <div class="label-with-val">
+            <label for="pageWidthInput">Chiều rộng khung đọc (px)</label>
+            <input type="number" id="pageWidthNum" class="inline-num-input" min="520" max="1200" step="20" />
+          </div>
+          <input type="range" id="pageWidthInput" min="520" max="1200" step="20" />
+        </div> 
+
+        <div class="form-group">
+          <label for="pageBgHexInput">Màu trang đọc (mã Hex)</label>
+          <div class="hex-input-row">
+            <input type="color" id="pageBgColorPicker" class="color-native-input" aria-label="Chọn màu nền trang" />
+            <input type="text" id="pageBgHexInput" maxlength="7" placeholder="#FBF6EC" />
+          </div>
+        </div> 
+
+        <div class="form-group">
+          <label for="pageTextHexInput">Màu chữ (mã Hex)</label>
+          <div class="hex-input-row">
+            <input type="color" id="pageTextColorPicker" class="color-native-input" aria-label="Chọn màu chữ" />
+            <input type="text" id="pageTextHexInput" maxlength="7" placeholder="#2C241E" />
+          </div>
+        </div> 
+
+        <button type="button" id="btnResetPageSetup" class="btn btn-secondary btn-block">Đặt lại thiết lập mặc định</button>
+      </div>
+    </div>
+  </aside> 
+
+  <!-- ==================== POPUP SHEET / MODAL CHUNG ==================== -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div id="modalDialog" class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle" class="modal-title">Tiêu đề</h3>
+        <button type="button" id="btnCloseModal" class="icon-btn" aria-label="Đóng hộp thoại">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalFooter" class="modal-footer hidden"></div>
+    </div>
+  </div> 
+
+  <!-- Input ẩn để tải ảnh & tải file font -->
+  <input type="file" id="imageFileInput" accept="image/*" hidden />
+  <input type="file" id="fontFileInput" accept=".ttf,.otf,.woff2,font/ttf,font/otf,font/woff2" hidden /> 
+
+  <!-- Thông báo nhanh (Toast) -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div> 
+
+  <script src="./app.js"></script>
+</body>
+</html>
+```
